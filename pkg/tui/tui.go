@@ -142,8 +142,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.state == stateResults {
 				m.state = stateConfirm
 			} else if m.state == stateConfirm {
-				// Delete selected duplicates
-				// In a real implementation, this would delete files
+				// TODO: Implement actual file deletion in TUI mode
+				// Currently, TUI mode only displays duplicates for review
+				// Users should use CLI mode (--delete or --interactive) for file operations
+				// This prevents accidental deletions in the interactive UI
 				return m, tea.Quit
 			}
 

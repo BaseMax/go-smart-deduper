@@ -144,8 +144,9 @@ go-smart-deduper --tui
 In TUI mode:
 - Use arrow keys or `j`/`k` to navigate
 - Press `space` to select duplicate groups
-- Press `enter` to confirm deletion
 - Press `q` to quit
+
+**Note**: TUI mode currently displays duplicates for review only. To delete files, use CLI mode with `--interactive`, `--delete`, or `--hard-link` options.
 
 ### Advanced Options
 

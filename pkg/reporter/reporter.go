@@ -103,8 +103,12 @@ func (r *Reporter) generateText(reports []DuplicateReport) error {
 		fmt.Fprintln(output, "  Files:")
 		
 		for _, file := range report.Files {
-			info, _ := os.Stat(file)
-			fmt.Fprintf(output, "    - %s (modified: %s)\n", file, info.ModTime().Format("2006-01-02 15:04:05"))
+			info, err := os.Stat(file)
+			modTime := "unknown"
+			if err == nil && info != nil {
+				modTime = info.ModTime().Format("2006-01-02 15:04:05")
+			}
+			fmt.Fprintf(output, "    - %s (modified: %s)\n", file, modTime)
 		}
 		fmt.Fprintln(output)
 

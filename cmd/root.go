@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"bufio"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -192,16 +193,29 @@ func run(cmd *cobra.Command, args []string) error {
 func handleInteractive(duplicates map[string][]string) error {
 	fmt.Println("\n=== Interactive Deletion Mode ===")
 	
+	reader := bufio.NewReader(os.Stdin)
+	
 	for hash, files := range duplicates {
-		fmt.Printf("\nDuplicate group (hash: %s):\n", hash[:16]+"...")
+		hashPreview := hash
+		if len(hash) > 16 {
+			hashPreview = hash[:16] + "..."
+		}
+		fmt.Printf("\nDuplicate group (hash: %s):\n", hashPreview)
 		for i, file := range files {
-			info, _ := os.Stat(file)
-			fmt.Printf("  [%d] %s (modified: %s)\n", i+1, file, info.ModTime().Format("2006-01-02 15:04:05"))
+			info, err := os.Stat(file)
+			modTime := "unknown"
+			if err == nil && info != nil {
+				modTime = info.ModTime().Format("2006-01-02 15:04:05")
+			}
+			fmt.Printf("  [%d] %s (modified: %s)\n", i+1, file, modTime)
 		}
 		
 		fmt.Print("\nChoose files to delete (comma-separated numbers, 0 to skip, 'k' to keep only one): ")
-		var input string
-		fmt.Scanln(&input)
+		input, err := reader.ReadString('\n')
+		if err != nil {
+			return fmt.Errorf("error reading input: %w", err)
+		}
+		input = strings.TrimSpace(input)
 		
 		if input == "0" || input == "" {
 			continue
